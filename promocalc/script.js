@@ -1,17 +1,28 @@
+const get = id => document.getElementById(id);
+const number = id => Math.max(0, parseFloat(get(id).value.replace(/[^0-9.]/g, "")) || 0);
+const money = x => (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2);
 
 function calc() {
-	price = Number.parseInt(priceIn.value) || 0;
-	promo = Number.parseInt(promoIn.value) || 0;
-	trade = Number.parseInt(tradeIn.value) || 0;
-	period = [24, 30][periodIn.selectedIndex];
+	const price = number("price");
+	const months = number("months");
+	const promo = Math.min(number("promo"), price); // a deal can't pay more than the phone costs
+	const upfront = Math.min(number("upfront"), promo);
 
-	out = `Phone costs $${(price / period).toFixed(2)}/month, you'll get a credit back of $${(Math.max(promo - trade, 0) / period).toFixed(2)}/month, so your cost for the phones will be $${((price - Math.max(promo - trade, 0)) / period).toFixed(2)}/month`
+	get("leave").max = months;
+	const leave = number("leave");
 
+	const payment = price / months;
+	const credit = (promo - upfront) / months;
 
-	monthlyOut.innerHTML = "Customer's monthly EIP breakdown: " + out;
+	get("payment").textContent = money(payment);
+	get("credit").textContent = money(-credit);
+	get("monthly").textContent = money(payment - credit);
+	get("stay").textContent = money(price - promo);
 
-	upfrontOut.innerHTML = "Customer's up front credit to the bill: $" + (Number.parseInt(tradeIn.value) || 0)
-
+	get("leaveText").textContent = leave + (leave == 1 ? " month" : " months");
+	get("owe").textContent = money(price - payment * leave);
+	get("total").textContent = money(price - upfront - credit * leave);
 }
 
-window.onload = calc;
+document.addEventListener("input", calc);
+calc();

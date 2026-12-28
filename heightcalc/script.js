@@ -1,72 +1,26 @@
-let normalRoof;
-let currentRoof;
-let normalAux;
-let currentAux;
+const number = input => parseFloat(input.value) || 0;
 
-// normalRoofFeetIn
-// normalRoofInchIn
-// normalAuxFeetIn
-// normalAuxInchIn
-// offsetRoofFeetIn
-// offsetRoofInchIn
+// Total inches from a feet input and an inches input
+const height = (feet, inches) => number(feet) * 12 + number(inches);
 
-// normalDiffOut
-// offsetOut
-// offsetAuxOut
+// 591 becomes 49 ft 3 in
+function format(inches) {
+	const sign = inches < 0 ? "-" : "";
+	const total = Math.round(Math.abs(inches) * 100) / 100;
+	const feet = Math.floor(total / 12);
+	return `${sign}${feet} ft ${+(total - feet * 12).toFixed(2)} in`;
+}
 
 function calc() {
-	normalRoofFeet = parseFloat(normalRoofFeetIn.value);
-	normalRoofInch = parseFloat(normalRoofInchIn.value);
+	const normalRoof = height(normalRoofFeetIn, normalRoofInchIn);
+	const normalAux = height(normalAuxFeetIn, normalAuxInchIn);
+	const offsetRoof = height(offsetRoofFeetIn, offsetRoofInchIn);
+	const offset = offsetRoof - normalRoof;
 
-	normalAuxFeet = parseFloat(normalAuxFeetIn.value);
-	normalAuxInch = parseFloat(normalAuxInchIn.value);
-
-	offsetRoofFeet = parseFloat(offsetRoofFeetIn.value);
-	offsetRoofInch = parseFloat(offsetRoofInchIn.value);
-
-	normalRoof = normalRoofFeet * 12 + normalRoofInch;
-	normalAux = normalAuxFeet * 12 + normalAuxInch;
-	offsetRoof = offsetRoofFeet * 12 + offsetRoofInch
-
-	let normalDiff = normalAux - normalRoof;
-	let offset = offsetRoof - normalRoof;
-	let offsetAux = normalAux + offset;
-
-
-	let normalDiffNeg = normalDiff < 0;
-	let offsetNeg = offset < 0;
-	let offsetAuxNeg = offsetAux < 0;
-
-	let normalDiffFeet = Math.abs(Math.trunc(normalDiff / 12));
-	let normalDiffInch = Math.abs(Math.abs(normalDiff) - normalDiffFeet * 12);
-
-	let offsetFeet = Math.abs(Math.trunc(offset / 12));
-	let offsetInch = Math.abs(Math.abs(offset) - offsetFeet * 12);
-
-	let offsetAuxFeet = Math.abs(Math.trunc(offsetAux / 12));
-	let offsetAuxInch = Math.abs(Math.abs(offsetAux) - offsetAuxFeet * 12);
-
-	normalDiffOut.innerHTML = `Difference: ${normalDiffNeg ? "-" : ""}${normalDiffFeet}'${normalDiffInch}"`;
-
-	offsetOut.innerHTML = `Offset: ${offsetNeg ? "-" : ""}${offsetFeet}'${offsetInch}"`;
-
-	offsetAuxOut.innerHTML = `Height should be: <br>${offsetAuxNeg ? "-" : ""}${offsetAuxFeet}'${offsetAuxInch}"`;
-	// normalOut.innerHTML = "Normal Bill Charges: $" + normal;
-	// increaseOut.innerHTML = "Bill Increase Amount: $" + increase;
-	// otcOut.innerHTML = "One time charges:<br>$" + otc
+	normalDiffOut.textContent = format(normalAux - normalRoof);
+	offsetOut.textContent = format(offset);
+	offsetAuxOut.textContent = format(normalAux + offset);
 }
 
-function clr() {
-	planIn.value = "";
-	eipIn.value = "";
-	discountIn.value = "";
-	currentIn.value = "";
-	lateIn.value = "";
-	promoIn.value = "";
-	otaIn.value = "";
-	intlIn.value = "";
-	midcycleIn.value = "";
-	calc()
-}
-
-window.onload = calc;
+document.addEventListener("input", calc);
+calc();

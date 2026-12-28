@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Name of the tool | habjo</title>
+	<meta name="description" content="One or two sentences about what it does.">
+	<link rel="stylesheet" href="/tape.css">
+</head>
+
+<body>
+	<a class="logo" href="/">habjo</a>
+
+	<main class="tool">
+		<h1>Name of the tool</h1>
+
+		<label>First number <input id="first" inputmode="decimal" value="2"></label>
+		<label>Second number <input id="second" inputmode="decimal" value="3"></label>
+
+		<div class="answer">Added together <b id="total"></b></div>
+
+		<p class="line">Multiplied <span id="product"></span></p>
+		<p class="note">Any small print goes here.</p>
+	</main>
+
+	<script>
+		const get = id => document.getElementById(id);
+
+		function calc() {
+			const a = Number(get("first").value);
+			const b = Number(get("second").value);
+			get("total").textContent = a + b;
+			get("product").textContent = a * b;
+		}
+
+		document.addEventListener("input", calc);
+		calc();
+	</script>
+</body>
+
+</html>
