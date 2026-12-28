@@ -1,0 +1,81 @@
+/* The look of every page on habjo.net. Change a color here and it changes everywhere. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Permanent+Marker&display=swap");
+
+:root {
+	color-scheme: light dark;
+
+	/* Light mode */
+	--ground: #f2f2f0;      /* page background */
+	--text: #17181a;        /* text on the background */
+	--tape: #17181a;        /* normal tape */
+	--tape-text: #ffffff;
+	--accent: #2f5bff;      /* the tape that stands out */
+	--accent-text: #ffffff;
+
+	--marker: "Permanent Marker", cursive;
+	--torn: polygon(0 0, 100% 0, calc(100% - 5px) 18%, 100% 34%, calc(100% - 7px) 52%, 100% 70%, calc(100% - 4px) 86%, 100% 100%, 0 100%, 6px 84%, 0 66%, 5px 47%, 0 30%, 7px 14%);
+}
+
+/* Dark mode: used when the visitor's phone or computer is set to dark */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--ground: #1f1f21;
+		--text: #f4f2ee;
+		--tape: #f4f2ee;
+		--tape-text: #1f1f21;
+		--accent: #ff5c45;
+		--accent-text: #1f1f21;
+	}
+}
+
+/* Page */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: clamp(24px, 5vw, 64px); background: var(--ground); color: var(--text); font: 600 18px/1.45 Barlow, sans-serif; }
+h1 { margin: 0 0 24px; font: 400 38px/1.1 var(--marker); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+/* The "habjo" link at the top of each tool */
+.logo { font: 400 28px/1 var(--marker); text-decoration: none; }
+
+/* Homepage: every link inside .links becomes a strip of tape */
+.home h1 { font-size: clamp(44px, 7vw, 88px); line-height: 1; margin-bottom: 40px; }
+.links { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.links a { max-width: 100%; padding: 12px 36px 14px; background: var(--tape); color: var(--tape-text); clip-path: var(--torn); text-decoration: none; font-size: 17px; transform: rotate(-.8deg); }
+.links b { display: block; font: 400 clamp(24px, 4.7vw, 60px)/1.15 var(--marker); }
+.links a:nth-child(even) { margin-left: 24%; transform: rotate(.8deg); }
+.links a:nth-child(4n) { margin-left: 34%; }
+.links a:nth-child(4n + 3) { margin-left: 3%; }
+.links a:first-child { background: var(--accent); color: var(--accent-text); }
+.links a:first-child:focus-visible { outline-color: var(--accent-text); }
+.links a:focus-visible { outline: 3px solid var(--tape-text); outline-offset: -8px; }
+
+/* Tools: one narrow column */
+.tool { max-width: 440px; margin: 40px auto 0; }
+.tool label { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.tool input:not([type=range], [type=checkbox]), .tool select, .tool button { width: 168px; height: 56px; flex: none; padding: 0 20px; border: 0; border-radius: 0; background: var(--tape); color: var(--tape-text); clip-path: var(--torn); font: 400 30px/1 var(--marker); }
+.tool label:nth-of-type(odd) > :is(input:not([type=range]), select) { transform: rotate(-.8deg); }
+.tool label:nth-of-type(even) > :is(input:not([type=range]), select) { transform: rotate(.8deg); }
+.tool :is(input, select, button):focus-visible { outline: 3px solid var(--tape-text); outline-offset: -7px; }
+.tool button:focus-visible { outline-color: var(--accent-text); }
+.tool select { padding-right: 0; border-right: 14px solid transparent; }
+.tool button { cursor: pointer; background: var(--accent); color: var(--accent-text); }
+.tool label:has([type=range]) { display: block; }
+.tool [type=range] { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+
+.tool button:disabled { opacity: .35; cursor: default; }
+
+/* Two small inputs side by side, such as feet and inches */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0 8px; }
+.pair label { gap: 8px; }
+.tool .pair input { width: 96px; padding: 0 16px; }
+
+/* The big result */
+.answer { margin: 28px 0; padding: 18px 28px 20px; background: var(--accent); color: var(--accent-text); clip-path: var(--torn); transform: rotate(-1deg); }
+.answer b { display: block; font: 400 clamp(48px, 15vw, 68px)/1.1 var(--marker); }
+
+.tool h2 { margin: 36px 0 12px; font: 400 26px/1.2 var(--marker); }
+
+/* Smaller results: <p class="line">Name <span>value</span></p> */
+.line { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 8px; }
+.note { font-size: 16px; font-weight: 500; }

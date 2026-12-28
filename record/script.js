@@ -1,63 +1,40 @@
+const start = document.getElementById("start");
+const stop = document.getElementById("stop");
+const message = document.getElementById("alert");
+let recorder;
 
-window.onload = function () {
-	let start = document.getElementById('start'),
-		stop = document.getElementById('stop'),
-		mediaRecorder;
-
-	start.addEventListener('click', async function () {
-		let stream = await recordScreen();
-		let mimeType = 'video/webm';
-		mediaRecorder = createRecorder(stream, mimeType);
-		document.getElementById("alert").innerHTML = "Started recording";
-	})
-
-	stop.addEventListener('click', function () {
-		mediaRecorder.stop();
-		document.getElementById("alert").innerHTML = "Stopped recording";
-
-	})
-
-	async function recordScreen() {
-		return await navigator.mediaDevices.getDisplayMedia({
-			audio: true,
-			video: {
-				mediaSource: "screen"
-			}
-		});
+start.addEventListener("click", async () => {
+	let stream;
+	try {
+		stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true });
+	} catch (error) {
+		message.textContent = "Recording didn't start. Your browser may not support it, or sharing was cancelled.";
+		return;
 	}
 
-	function createRecorder(stream, mimeType) {
-		// the stream data is stored in this array
-		let recordedChunks = [];
+	const chunks = [];
+	recorder = new MediaRecorder(stream);
+	recorder.ondataavailable = e => chunks.push(e.data);
+	recorder.onstop = () => {
+		stream.getTracks().forEach(track => track.stop()); // turns off screen sharing
+		start.disabled = false;
+		stop.disabled = true;
+		message.textContent = "Stopped recording";
+		save(new Blob(chunks, { type: "video/webm" }));
+	};
+	recorder.start(200); // collect the video every 200ms
 
-		const mediaRecorder = new MediaRecorder(stream);
+	start.disabled = true;
+	stop.disabled = false;
+	message.textContent = "Recording";
+});
 
-		mediaRecorder.ondataavailable = function (e) {
-			if (e.data.size > 0) {
-				recordedChunks.push(e.data);
-			}
-		};
-		mediaRecorder.onstop = function () {
-			saveFile(recordedChunks);
-			recordedChunks = [];
-		};
-		mediaRecorder.start(200); // For every 200ms the stream data will be stored in a separate chunk.
-		return mediaRecorder;
-	}
+stop.addEventListener("click", () => recorder.stop());
 
-	function saveFile(recordedChunks) {
-
-		const blob = new Blob(recordedChunks, {
-			type: 'video/webm'
-		});
-		let filename = window.prompt('Enter file name'),
-			downloadLink = document.createElement('a');
-		downloadLink.href = URL.createObjectURL(blob);
-		downloadLink.download = `${filename}.webm`;
-
-		document.body.appendChild(downloadLink);
-		downloadLink.click();
-		URL.revokeObjectURL(blob); // clear from memory
-		document.body.removeChild(downloadLink);
-	}
+function save(video) {
+	const link = document.createElement("a");
+	link.href = URL.createObjectURL(video);
+	link.download = (prompt("Name this recording", "recording") || "recording") + ".webm";
+	link.click();
+	setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }

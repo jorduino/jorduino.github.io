@@ -1,36 +1,17 @@
+const number = input => Number(input.value.replace(/[^0-9.-]/g, "")) || 0;
+const money = x => (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2);
 
 function calc() {
-	let plan = Number(planIn.value);
-	let eip = Number(eipIn.value);
-	let discount = Number(discountIn.value);
-	let current = Number(currentIn.value);
-	let late = Number(lateIn.value);
-	let rest = Number(restIn.value);
-	let promo = Number(promoIn.value);
-	let ota = Number(otaIn.value);
-	let intl = Number(intlIn.value);
-	let midcycle = Number(midcycleIn.value);
+	let mrc = number(planIn) + number(eipIn);
+	let normal = mrc - number(discountIn);
+	let increase = number(currentIn) - normal;
+	let otc = number(lateIn) + number(restIn) + number(promoIn) - number(otaIn) + number(intlIn) + number(midcycleIn);
 
-	let mrc = plan + eip;
-	let normal = mrc - discount;
-	let increase = current - normal;
-	let otc = late + rest + promo - ota + intl + midcycle;
-
-	mrcOut.innerHTML = "MRC: $" + mrc;
-	normalOut.innerHTML = "Normal Bill Charges: $" + normal;
-	increaseOut.innerHTML = "Bill Increase Amount: $" + increase;
-	otcOut.innerHTML = "One time charges:<br>$" + otc
+	mrcOut.textContent = money(mrc);
+	normalOut.textContent = money(normal);
+	increaseOut.textContent = money(increase);
+	otcOut.textContent = money(otc);
 }
 
-function clr() {
-	planIn.value = "";
-	eipIn.value = "";
-	discountIn.value = "";
-	currentIn.value = "";
-	lateIn.value = "";
-	promoIn.value = "";
-	otaIn.value = "";
-	intlIn.value = "";
-	midcycleIn.value = "";
-	calc()
-}
+document.addEventListener("input", calc);
+calc();
